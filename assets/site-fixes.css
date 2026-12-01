@@ -1015,3 +1015,24 @@
 /* Images carry intrinsic width/height for layout stability; zero-specificity
    so any existing class sizing (covers, fixed heights) still wins. */
 :where(img[width][height]) { height: auto; }
+
+/* Service detail pages: one readable body size and measure (matching the
+   project-story copy), with tighter label rows. Two-column layout kept. */
+.ta-service-detail .section_info_faq-1 .padding-section-medium.services { padding-top: 2.5rem; padding-bottom: 3rem; }
+.ta-service-detail .section_info_faq-1 .info_faq-1_item { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.ta-service-detail .section_info_faq-1 .info_faq-1_question h2 { line-height: 1.3; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text { max-width: 68ch; padding-top: .15rem; font-size: 1.0625rem; line-height: 1.6; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text p,
+.ta-service-detail .section_info_faq-1 .services_text-rich-text li { font-size: 1.0625rem; line-height: 1.6; letter-spacing: 0; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text p { margin: 0 0 .75rem; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text p:last-child { margin-bottom: 0; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text ul { margin: 0; padding-left: 1.25rem; line-height: 1.6; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text li { margin: 0 0 .4rem; padding-left: .15rem; }
+.ta-service-detail .section_info_faq-1 .services_text-rich-text li:last-child { margin-bottom: 0; }
+@media (max-width: 767px) {
+  .ta-service-detail .section_info_faq-1 .padding-section-medium.services { padding-top: 1.5rem; padding-bottom: 2rem; }
+  .ta-service-detail .section_info_faq-1 .info_faq-1_item { row-gap: .6rem; padding-top: 1rem; padding-bottom: 1rem; }
+  .ta-service-detail .section_info_faq-1 .services_text-rich-text,
+  .ta-service-detail .section_info_faq-1 .services_text-rich-text p,
+  .ta-service-detail .section_info_faq-1 .services_text-rich-text li { font-size: 1rem; }
+}
