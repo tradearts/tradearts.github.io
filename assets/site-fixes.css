@@ -44,7 +44,7 @@
 }
 
 /* Docked bottom-left on wider screens so the hero and first project row stay
-   visible; the compact full-width bar below 768px is unchanged. */
+   visible; below 768px it becomes a slim bar on the bottom edge. */
 .consent-banner {
   position: fixed;
   z-index: 99998;
@@ -135,33 +135,48 @@
 @media (max-width: 767px) {
   .consent-banner {
     display: block;
-    right: .5rem;
-    bottom: .5rem;
-    left: .5rem;
-    padding: .85rem .9rem;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 25vh;
+    overflow-y: auto;
+    padding: .6rem max(.85rem, env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) max(.85rem, env(safe-area-inset-left));
+    border-width: 1px 0 0;
+    border-radius: var(--_ui-styles---radius--medium, 12px) var(--_ui-styles---radius--medium, 12px) 0 0;
+    box-shadow: 0 -.5rem 2rem rgba(0, 0, 0, 0.25);
   }
 
+  /* The heading still names the dialog for assistive technology. */
   .consent-banner h2 {
-    margin-bottom: .2rem;
-    font-size: 1rem;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .consent-banner p {
-    font-size: .8rem;
-    line-height: 1.4;
+    font-size: .75rem;
+    line-height: 1.35;
   }
 
   .consent-banner__actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: .5rem;
-    margin-top: .7rem;
+    margin-top: .5rem;
   }
 
   .consent-banner button {
     width: 100%;
     min-height: 44px;
-    padding: .55rem .5rem;
+    padding: .5rem .5rem;
   }
 }
 

@@ -60,7 +60,7 @@ class AuditImprovementTests(unittest.TestCase):
         for weight in ("600", "700"):
             self.assertTrue((ROOT / f"assets/fonts/outfit-latin-{weight}-normal.woff2").is_file())
 
-    def test_consent_banner_docks_bottom_left_on_desktop_and_stays_compact_on_mobile(self) -> None:
+    def test_consent_banner_docks_bottom_left_on_desktop_and_is_a_slim_bottom_bar_on_mobile(self) -> None:
         css = (ROOT / "assets/site-fixes.css").read_text(encoding="utf-8")
         desktop = re.search(r"^\.consent-banner \{([^}]+)\}", css, re.M).group(1)
         self.assertRegex(desktop, r"position:\s*fixed")
@@ -69,10 +69,16 @@ class AuditImprovementTests(unittest.TestCase):
         self.assertRegex(desktop, r"bottom:\s*1rem")
         width = float(re.search(r"max-width:\s*([\d.]+)rem", desktop).group(1))
         self.assertLessEqual(width * 16, 430)
-        mobile = re.search(r"@media \(max-width: 767px\) \{\s*\.consent-banner \{([^}]+)\}", css).group(1)
-        self.assertRegex(mobile, r"left:\s*\.5rem")
-        self.assertRegex(mobile, r"right:\s*\.5rem")
-        self.assertRegex(mobile, r"padding:\s*\.85rem")
+        mobile_match = re.search(r"@media \(max-width: 767px\) \{\s*\.consent-banner \{([^}]+)\}", css)
+        mobile = mobile_match.group(1)
+        for edge in ("left", "right", "bottom"):
+            self.assertRegex(mobile, rf"(?m)^\s*{edge}:\s*0;")
+        self.assertRegex(mobile, r"env\(safe-area-inset-bottom\)")
+        max_height = float(re.search(r"max-height:\s*([\d.]+)vh", mobile).group(1))
+        self.assertLessEqual(max_height, 25)
+        self.assertRegex(mobile, r"overflow-y:\s*auto")
+        actions = re.compile(r"\.consent-banner__actions \{([^}]+)\}").search(css, mobile_match.end()).group(1)
+        self.assertRegex(actions, r"grid-template-columns:\s*1fr 1fr")
         consent = (ROOT / "assets/consent.js").read_text(encoding="utf-8")
         self.assertIn('data-choice="denied"', consent)
         self.assertIn('data-choice="granted"', consent)
