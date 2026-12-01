@@ -1036,3 +1036,20 @@
   .ta-service-detail .section_info_faq-1 .services_text-rich-text p,
   .ta-service-detail .section_info_faq-1 .services_text-rich-text li { font-size: 1rem; }
 }
+
+/* About page: the four label/content rows share the service-page body style;
+   only phrases marked strong in the source are bold. */
+.ta-about-page .info_faq-x_item > .text-rich-text,
+.ta-about-page .info_faq-x_item > p.text-size-regular { max-width: 68ch; margin: 0; padding-top: .15rem; color: #161514; }
+.ta-about-page .info_faq-x_item > p.text-size-regular,
+.ta-about-page .info_faq-x_item > .text-rich-text p,
+.ta-about-page .info_faq-x_item > .text-rich-text li { font-size: 1.0625rem; font-weight: 400; line-height: 1.6; letter-spacing: 0; color: #161514; }
+.ta-about-page .info_faq-x_item > .text-rich-text ul { margin: 0; padding-left: 1.25rem; }
+.ta-about-page .info_faq-x_item > .text-rich-text li { margin: 0 0 .4rem; padding-left: .15rem; }
+.ta-about-page .info_faq-x_item > .text-rich-text li:last-child { margin-bottom: 0; }
+.ta-about-page .info_faq-x_item strong { font-weight: 700; }
+@media (max-width: 767px) {
+  .ta-about-page .info_faq-x_item > p.text-size-regular,
+  .ta-about-page .info_faq-x_item > .text-rich-text p,
+  .ta-about-page .info_faq-x_item > .text-rich-text li { font-size: 1rem; }
+}
