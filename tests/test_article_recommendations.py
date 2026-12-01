@@ -2,7 +2,14 @@ import html
 import re
 import unittest
 
-from scripts.normalize_site import ROOT, normalize_article_recommendations, read_research_articles
+from scripts.normalize_site import (
+    ROOT,
+    SITE,
+    normalize_article_recommendations,
+    normalize_research_archive,
+    read_research_articles,
+    sync_research_card_images,
+)
 
 
 class ArticleRecommendationTests(unittest.TestCase):
@@ -44,6 +51,43 @@ class ArticleRecommendationTests(unittest.TestCase):
         self.assertTrue(result.startswith(prefix))
         self.assertTrue(result.endswith(suffix))
         self.assertNotIn("Old card", result)
+
+
+    def test_hand_picked_research_cards_use_each_article_share_image(self):
+        images = {a["route"]: a["image"].removeprefix(SITE) for a in read_research_articles()}
+        research = (ROOT / "research/index.html").read_text(encoding="utf-8")
+        featured = re.search(r'<img\b[^>]*research_feature_featured-image[^>]*>', research).group(0)
+        self.assertIn(f'src="{images["/blog/custom-fabrication-cost-australia/"]}"', featured)
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        cards = re.findall(
+            r'<a href="(/blog/[^"]+/)" class="home_feature-2_item-link[^"]*">\s*<div class="home_feature-2_image-wrapper">\s*<img\b[^>]*src="([^"]+)"',
+            home,
+        )
+        self.assertTrue(cards)
+        for route, src in cards:
+            self.assertEqual(src, images[route], route)
+        self.assertEqual(sync_research_card_images(home), home)
+
+    def test_research_archive_lists_each_article_once_after_a_featured_image_change(self):
+        source = (ROOT / "research/index.html").read_text(encoding="utf-8")
+        stale = re.sub(
+            r'(<img\b[^>]*research_feature_featured-image[^>]*src=")[^"]+',
+            r"\1/assets/stale-cover-with-a-much-longer-file-name-than-the-current-one.webp",
+            source,
+            count=1,
+        )
+        stale = re.sub(
+            r'(<img\b[^>]*src=")[^"]+("[^>]*research_feature_featured-image)',
+            r"\1/assets/stale-cover-with-a-much-longer-file-name-than-the-current-one.webp\2",
+            stale,
+            count=1,
+        )
+        self.assertNotEqual(stale, source)
+        result = normalize_research_archive(stale)
+        routes = re.findall(r'href="(/blog/[^"]+/)" class="home_feature-2_item-link', result)
+        self.assertEqual(len(routes), len(set(routes)))
+        self.assertEqual(len(routes), len(read_research_articles()) - 1)
+        self.assertEqual(normalize_research_archive(result), result)
 
 
 if __name__ == "__main__":

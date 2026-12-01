@@ -563,6 +563,30 @@ def read_research_articles() -> list[dict[str, str]]:
     return sort_archive_articles(articles)
 
 
+def sync_research_card_images(text: str) -> str:
+    """Hand-picked research cards (the homepage row) use each article's own
+    og:image, the same source as every generated research card."""
+    images = {article["route"]: article["image"].removeprefix(SITE) for article in read_research_articles()}
+
+    def replace(match: re.Match[str]) -> str:
+        image = images.get(match.group(2))
+        if not image:
+            return match.group(0)
+        tag = match.group(3)
+        if get_attr(tag, "src") == image:
+            return match.group(0)
+        return match.group(1) + set_attr(tag, "src", image)
+
+    return re.sub(
+        r'(<a\b[^>]*href=["\'](/blog/[^"\']+/)["\'][^>]*class=["\'][^"\']*\bhome_feature-2_item-link\b[^>]*>'
+        r'\s*<div\b[^>]*class=["\'][^"\']*\bhome_feature-2_image-wrapper\b[^>]*>\s*)'
+        r'(<img\b[^>]*>)',
+        replace,
+        text,
+        flags=re.I | re.S,
+    )
+
+
 def normalize_article_recommendations(text: str, current_route: str) -> str:
     """Keep three recent reading suggestions, excluding the page being read."""
     marker = re.search(
@@ -659,7 +683,30 @@ def normalize_research_archive(text: str) -> str:
     if start < 0:
         return text
     # The cost guide already has a larger featured card above this archive.
-    articles = [article for article in read_research_articles() if article["slug"] != "custom-fabrication-cost-australia"]
+    # Its image follows the article's own og:image, like every generated card.
+    all_articles = read_research_articles()
+    featured = next((article for article in all_articles if article["slug"] == "custom-fabrication-cost-australia"), None)
+    if featured:
+        featured_image = featured["image"].removeprefix(SITE)
+
+        def sync_featured(match: re.Match[str]) -> str:
+            tag = match.group(0)
+            if get_attr(tag, "src") == featured_image:
+                return tag
+            # Stale intrinsic sizes would distort the frame; Pillow restores them.
+            tag = remove_attr(remove_attr(tag, "width"), "height")
+            return set_attr(tag, "src", featured_image)
+
+        text = re.sub(
+            r'<img\b(?=[^>]*class=["\'][^"\']*\bresearch_feature_featured-image\b)[^>]*>',
+            sync_featured,
+            text,
+            count=1,
+            flags=re.I | re.S,
+        )
+        # The featured card sits above the archive list; find the list again.
+        start = text.find(marker)
+    articles = [article for article in all_articles if article["slug"] != "custom-fabrication-cost-australia"]
     cards = []
     for article in articles:
         date = article["date"]
@@ -777,6 +824,7 @@ def normalize_page(path: Path) -> bool:
 
     if is_home:
         text = normalize_homepage(text)
+        text = sync_research_card_images(text)
     if path == ROOT / "research" / "index.html":
         text = normalize_research_archive(text)
     if path == ROOT / "services" / "index.html":
