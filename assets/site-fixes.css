@@ -560,7 +560,9 @@
 .ta-home-copy h1 { margin: 0 0 2rem; font-size: clamp(4rem, 7vw, 7rem); line-height: .95; letter-spacing: -.03em; font-weight: 700; }
 .ta-home-lead { max-width: 34rem; margin: 0; font-size: 1.125rem; line-height: 1.5; }
 .ta-home-art { position: relative; display: block; height: 31rem; border-radius: var(--_ui-styles---radius--medium, 12px); background: #050505; overflow: hidden; color: #fff; }
-.ta-home-art .image-5 { width: 100%; height: 100%; margin: 0; object-fit: contain; }
+/* The pterodactyl photo has a wide black margin: scale it about the animal so
+   wingtips, beak and tail fill the frame and stay clear of the caption. */
+.ta-home-art .image-5 { position: absolute; top: -14%; left: 50%; width: auto; max-width: none; height: 134%; margin: 0; object-fit: contain; transform: translateX(-50.5%); }
 .ta-art-caption { position: absolute; right: 1.25rem; bottom: 1rem; left: 1.25rem; display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; border-top: 1px solid #666; font: 700 .7rem/1.3 "Courier New", monospace; text-transform: uppercase; }
 .ta-trust-row { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; align-items: center; padding: 2.5rem 0 3rem; }
 .ta-trust-row > p { margin: 0; font-size: .9rem; font-weight: 700; line-height: 1.4; }
@@ -656,6 +658,7 @@
  .ta-eyebrow { margin-bottom: 1.25rem; }
  .ta-actions { gap: 1rem; margin-top: 1.5rem; }
  .ta-home-art { height: auto; aspect-ratio: 1; }
+ .ta-home-art .image-5 { top: -13.5%; height: 130%; }
  .ta-trust-row { grid-template-columns: 1fr; gap: 1.5rem; padding: 2rem 0; }
  .ta-trust-row > p { max-width: 20rem; }
  .ta-trust-row > p br { display: none; }
