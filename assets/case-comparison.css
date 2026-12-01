@@ -15,7 +15,11 @@
 .case-cue-link { display: block; width: fit-content; max-width: 100%; min-height: 44px; padding-block: .5rem; }
 .case-jumps a { color: inherit; text-decoration: underline; text-underline-offset: .2em; padding: .25rem 0; }
 .case-jumps + [id] { scroll-margin-top: 7rem; }
+.case-process-stage--compact > .case-model { max-width: 58rem; }
+.case-model[open] > .case-photo-pair { margin-top: 1rem; }
 @media (min-width: 768px) {
+  /* Match the height of the uncropped 3:4 bench photo and the 4:5 model study. */
+  .case-photo-pair--light-study { grid-template-columns: minmax(0, 15fr) minmax(0, 16fr); }
   .case-photo-pair--film { grid-template-columns: minmax(0, 3.19fr) minmax(0, 1fr); }
   .case-photo-pair--paint { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
   .case-photo-pair--finish { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); }
