@@ -197,6 +197,12 @@
   opacity: 1;
 }
 
+/* Portrait stills sit inside the dark frame instead of running a full screen tall. */
+.vimeo-player.is-still .vimeo-player__placeholder.is-portrait {
+  max-height: min(90vh, 60rem);
+  object-fit: contain;
+}
+
 .work-card-action {
   justify-self: end;
 }
@@ -894,6 +900,8 @@
   max-height: none;
   aspect-ratio: auto;
   object-fit: cover;
+  /* Portrait photos set --ta-card-focus on the img to keep the subject in the 3:2 frame. */
+  object-position: var(--ta-card-focus, 50% 50%);
   transition: transform .3s ease;
 }
 #main .ta-project-card .ta-feature-card__text,
