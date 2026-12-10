@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UNLISTED_BUILD_PAGES = {"chair-travel-case", "deck-appliance-cabinet"}
+UNLISTED_BUILD_PAGES = {"chair-travel-case", "deck-appliance-cabinet", "concept-review-k7"}
 
 # Classes whose images are decorative duplicates or empty CMS placeholders.
 DECORATIVE_CLASSES = (

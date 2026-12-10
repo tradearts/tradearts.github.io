@@ -57,7 +57,7 @@ SHOP_ASSET_REPLACEMENTS = {
 
 # Unlisted, hand-built noindex pages. They carry their own head and styles and
 # are published byte-for-byte as committed, so the shared fixes never touch them.
-UNLISTED_BUILD_PAGES = {"chair-travel-case", "deck-appliance-cabinet"}
+UNLISTED_BUILD_PAGES = {"chair-travel-case", "deck-appliance-cabinet", "concept-review-k7"}
 
 LEGACY_REDIRECTS = {
     "work/superfun-console/": "/commercial-project/superfun-console/",

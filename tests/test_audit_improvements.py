@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://www.tradearts.work"
 # Hand-built noindex pages published exactly as committed (see normalize_site.py).
-UNLISTED_BUILD_PAGES = {"chair-travel-case", "deck-appliance-cabinet"}
+UNLISTED_BUILD_PAGES = {"chair-travel-case", "deck-appliance-cabinet", "concept-review-k7"}
 
 
 def graph(path: Path) -> list[dict]:

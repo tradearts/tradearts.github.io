@@ -31,7 +31,7 @@ class LlmsTxtTests(unittest.TestCase):
         self.assertNotRegex(self.text, r"\$\s?\d|per hour|/hr|hourly")
 
     def test_unlisted_build_pages_are_not_mentioned(self) -> None:
-        for route in ("chair-travel-case", "deck-appliance-cabinet"):
+        for route in ("chair-travel-case", "deck-appliance-cabinet", "concept-review-k7"):
             self.assertNotIn(route, self.text)
 
 

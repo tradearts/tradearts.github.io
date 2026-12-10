@@ -86,7 +86,7 @@ class ImageWeightTests(unittest.TestCase):
         offenders = []
         for page in public_pages():
             relative = page.relative_to(ROOT)
-            if relative.parts[0] in {"chair-travel-case", "deck-appliance-cabinet"}:
+            if relative.parts[0] in {"chair-travel-case", "deck-appliance-cabinet", "concept-review-k7"}:
                 continue
             source = page.read_text(encoding="utf-8")
             for srcset in re.findall(r'\ssrcset="([^"]+)"', source):

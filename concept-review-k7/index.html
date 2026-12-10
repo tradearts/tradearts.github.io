@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private preview | Trade Arts</title>
+<meta name="description" content="Private Trade Arts preview. This page opens only with its full private link.">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://www.tradearts.work/concept-review-k7/">
+<meta property="og:url" content="https://www.tradearts.work/concept-review-k7/">
+<link rel="stylesheet" href="/assets/site-fixes.css?v=18">
+<style>
+html, body { margin: 0; background: #0d1012 }
+[hidden] { display: none !important }
+#gate { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; color: #f4f1ea; font: 400 16px/1.5 system-ui, -apple-system, 'Segoe UI', Arial, sans-serif }
+#gate h1 { font-size: 26px; margin: 0; font-weight: 800; letter-spacing: -.01em }
+#gate p { margin: 0; color: #a8aaa6; max-width: 44ch }
+#kf { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px }
+#kf label { position: absolute; left: -9999px }
+#kf input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #343a3e; background: #171b1e; color: #f4f1ea; width: min(420px, 80vw) }
+#kf button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 0; background: #fd5d07; color: #131311; cursor: pointer }
+.skip-link:not(:focus) { position: absolute; left: -9999px }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<main id="main">
+<div id="gate">
+<h1>Private preview</h1>
+<p id="st">Opening the preview</p>
+<form id="kf" hidden><label for="kin">Access key or full link</label><input id="kin" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the full link or key"><button type="submit">Open</button></form>
+</div>
+<div id="app" hidden></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+(function () {
+  var st = document.getElementById('st'), kf = document.getElementById('kf'), kin = document.getElementById('kin');
+  function u8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function ask(msg) { st.textContent = msg; kf.hidden = false; }
+  function start(k) {
+    var raw; try { raw = u8(k); } catch (e) { return ask('That key is not valid.'); }
+    if (raw.length !== 32) return ask('That key is not valid.');
+    if (!(window.crypto && crypto.subtle && window.THREE)) { st.textContent = 'This browser could not load the preview. Please try again on a current browser.'; return; }
+    st.textContent = 'Opening the preview'; kf.hidden = true;
+    crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (key) {
+      function dec(name) {
+        return fetch(name).then(function (r) { if (!r.ok) throw new Error('missing ' + name); return r.arrayBuffer(); })
+          .then(function (b) { var a = new Uint8Array(b); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.subarray(0, 12) }, key, a.subarray(12)); })
+          .then(function (p) { return new Uint8Array(p); });
+      }
+      return dec('core.bin').then(function (core) {
+        var n = new DataView(core.buffer, core.byteOffset, 4).getUint32(0, true);
+        var td = new TextDecoder(), idx = JSON.parse(td.decode(core.subarray(4, 4 + n))), base = 4 + n, files = {};
+        idx.files.forEach(function (f) { files[f.n] = core.subarray(base + f.o, base + f.o + f.l); });
+        var txt = function (nm) { return td.decode(files[nm]); };
+        window.__TA = { get: function (nm) { return files[nm]; }, dec: dec, meta: JSON.parse(txt('meta.json')), pdfName: idx.pdfName };
+        var s = document.createElement('style'); s.textContent = txt('app.css'); document.head.appendChild(s);
+        var app = document.getElementById('app'); app.innerHTML = txt('app.html'); app.hidden = false; document.getElementById('gate').hidden = true;
+        document.title = idx.title;
+        try { history.scrollRestoration = 'manual'; } catch (e) {}
+        window.scrollTo(0, 0);
+        var js = document.createElement('script'); js.textContent = txt('app.js'); document.body.appendChild(js);
+      });
+    }).catch(function () { ask('This link could not open the preview. Check that you have the full link.'); });
+  }
+  kf.addEventListener('submit', function (e) { e.preventDefault(); var v = kin.value.trim(), m = /k=([A-Za-z0-9_-]+)/.exec(v); start(m ? m[1] : v); });
+  var m = /[#&]k=([A-Za-z0-9_-]{30,})/.exec(location.hash);
+  if (m) start(m[1]); else ask('This page opens with its full private link.');
+})();
+</script>
+<script src="/assets/site-fixes.js" defer></script>
+</body>
+</html>
