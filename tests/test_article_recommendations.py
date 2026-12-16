@@ -53,6 +53,23 @@ class ArticleRecommendationTests(unittest.TestCase):
         self.assertNotIn("Old card", result)
 
 
+    def test_camera_ready_cover_is_distinct_from_the_wide_link_preview(self):
+        route = "/blog/what-makes-a-prop-camera-ready/"
+        article = next(a for a in read_research_articles() if a["route"] == route)
+        self.assertTrue(article["image"].endswith("/practical-lights-full-housings-1024.webp"))
+        for path in [ROOT / "research/index.html", ROOT / "blog/how-props-are-made-australian-film/index.html"]:
+            source = path.read_text(encoding="utf-8")
+            card = re.search(rf'<a href="{route}" class="home_feature-2_item-link[^"]*">(.*?)</a>', source, re.S)
+            self.assertIsNotNone(card, path)
+            tag = re.search(r"<img\b[^>]*>", card.group(1)).group(0)
+            self.assertIn('class="home_feature-2_image"', tag)
+            self.assertIn('object-position: 50% 54%', tag)
+            self.assertNotIn('data-research-cover', tag)
+            for width in (480, 768, 1080):
+                asset = f"assets/mosquito-bowl/production-light-bench-{width}.webp"
+                self.assertIn(f"/{asset} {width}w", tag)
+                self.assertTrue((ROOT / asset).is_file())
+
     def test_hand_picked_research_cards_use_each_article_share_image(self):
         images = {a["route"]: a["image"].removeprefix(SITE) for a in read_research_articles()}
         research = (ROOT / "research/index.html").read_text(encoding="utf-8")

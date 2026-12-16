@@ -550,6 +550,8 @@ def read_research_articles() -> list[dict[str, str]]:
             continue
         title = html.unescape(re.sub(r"<[^>]+>", "", title_match.group(1))).strip()
         image = html.unescape(image_match.group(1))
+        # A portrait cover can use a different photograph for wide link previews.
+        cover = re.search(r'<img\b[^>]*\bdata-research-cover="true"[^>]*>', source, re.I)
         articles.append(
             {
                 "date": date_match.group(0),
@@ -557,15 +559,25 @@ def read_research_articles() -> list[dict[str, str]]:
                 "route": route,
                 "image": image,
                 "slug": path.parent.name,
+                "cover": cover.group(0) if cover else "",
             }
         )
 
     return sort_archive_articles(articles)
 
 
+def research_card_image(article: dict[str, str]) -> str:
+    """Use the specified cover on cards, falling back to the share image."""
+    if article["cover"]:
+        tag = remove_attr(article["cover"], "data-research-cover")
+        return set_attr(tag, "class", "home_feature-2_image")
+    title = html.escape(article["title"], quote=True)
+    image = html.escape(article["image"].removeprefix(SITE), quote=True)
+    return f'<img alt="{title}" loading="lazy" src="{image}" class="home_feature-2_image">'
+
+
 def sync_research_card_images(text: str) -> str:
-    """Hand-picked research cards (the homepage row) use each article's own
-    og:image, the same source as every generated research card."""
+    """Hand-picked homepage cards use each article's own og:image."""
     images = {article["route"]: article["image"].removeprefix(SITE) for article in read_research_articles()}
 
     def replace(match: re.Match[str]) -> str:
@@ -610,13 +622,12 @@ def normalize_article_recommendations(text: str, current_route: str) -> str:
     for article in articles:
         title = html.escape(article["title"], quote=True)
         route = html.escape(article["route"], quote=True)
-        image = html.escape(article["image"].removeprefix(SITE), quote=True)
         date = html.escape(article["date"])
         cards.append(
             '<div role="listitem" class="w-dyn-item"><div class="home_feature-2_item">'
             f'<a href="{route}" class="home_feature-2_item-link w-inline-block">'
             '<div class="home_feature-2_image-wrapper">'
-            f'<img alt="{title}" loading="lazy" src="{image}" class="home_feature-2_image">'
+            f'{research_card_image(article)}'
             '</div><div class="home_feature-2_item-content"><div class="home_feature-2_item-content-top">'
             '<div class="margin-bottom margin-xsmall _9px"><div class="home_feature-2_meta-wrapper">'
             f'<div class="text-size-regular text-color-light-black text-style-allcaps text-letter-spacing-none">{date}</div>'
@@ -683,7 +694,7 @@ def normalize_research_archive(text: str) -> str:
     if start < 0:
         return text
     # The cost guide already has a larger featured card above this archive.
-    # Its image follows the article's own og:image, like every generated card.
+    # The featured banner uses the article's wide share photograph.
     all_articles = read_research_articles()
     featured = next((article for article in all_articles if article["slug"] == "custom-fabrication-cost-australia"), None)
     if featured:
@@ -712,15 +723,14 @@ def normalize_research_archive(text: str) -> str:
         date = article["date"]
         title = article["title"]
         route = article["route"]
-        image = article["image"].removeprefix(SITE)
         topic = html.escape(ARTICLE_TOPICS.get(article["slug"], "Workshop notes"))
         escaped_title = html.escape(title, quote=True)
         cards.append(
             '<div role="listitem" class="w-dyn-item"><div class="home_feature-2_item">'
             f'<a href="{route}" class="home_feature-2_item-link w-inline-block">'
             '<div class="home_feature-2_image-wrapper">'
-            f'<img alt="{escaped_title}" loading="lazy" src="{html.escape(image, quote=True)}" '
-            'class="home_feature-2_image"></div><div class="home_feature-2_item-content">'
+            f'{research_card_image(article)}'
+            '</div><div class="home_feature-2_item-content">'
             '<div class="home_feature-2_item-content-top"><div class="margin-bottom margin-xsmall _9px">'
             '<div class="home_feature-2_meta-wrapper">'
             f'<div class="text-size-regular text-color-light-black text-style-allcaps text-letter-spacing-none">{date}</div>'
